@@ -38,6 +38,8 @@ Source keys (own project sources): `tmxcopy` = [eswc-autosave](https://github.co
 | Header XML (TMF/ESWC): `<header type="replay" exever=...><challenge uid=.../><times best=.. respawns=.. stuntscore=.. validable="0|1"/></header>`; no date in a replay | eswc-autosave autosave.cpp:374-403; web replay-header.ts | verified |
 | TMNF replay header: `mapInfo.id` = map UID, `time` ms, `playerLogin`, `playerNickname`; parsing the header takes ~8 ms | web replay-header.ts | verified |
 | GBX.NET 2.4.3 `ParseHeaderNode` never fills EventsDuration; `Time` can be null on some replays | own notes | verified |
+| Input events of a replay's ghost in memory (what a watched replay's ghost holds at +0x110) and how to turn them into steer/gas/brake: [replay-playback](../games/tmnf/replay-playback.md) | own analysis | verified (static, two replays read) |
+| In the 2006-engine games a replay file can have class `0x2403F000` (race replays) or `0x2407E000` (other replays; TMX also serves older records under it, with chunks using the new ids); the game's replay lister takes both, see [play-against-replay](../games/tmn-eswc/play-against-replay.md) | own analysis | inferred |
 | Validable flag: [replay-validable-eswc.md](replay-validable-eswc.md). Ghost samples run ~3 s past the finish, input list does not: [replay-tail](../games/tmn-eswc/replay-tail.md) | | |
 | Autosaves: ESWC `Autosaves/*.gbx` are class 2403F000 ghost files named `.Replay.gbx`, always validable=0, written only in Solo | own notes | verified |
 

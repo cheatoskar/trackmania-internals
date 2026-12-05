@@ -76,3 +76,18 @@ In the port update, `Poll` or `GetDeviceData` failing with DIERR_INPUTLOST, DIER
 3. The pad's bindings (saved by id) are applied by the game at the next race init. Adding them to the running race's table is not possible cleanly: AddBinding always writes into the last created table (the "all objects" one), not the config table.
 
 Do on the game's main thread only (the update walks the device list).
+
+## Buffered key events: holding keys back from the game (TMNF, ESWC)
+
+A mod that gives a text field (a search box, a rename field) the keyboard must also stop the game from seeing the keys, otherwise Backspace, Enter and Delete still act on the race. Emptying the keyboard **state** array the game reads (the 256-byte `DeviceReadHardwareCurState` read) is not enough: the games read key presses a second way, as DirectInput's **buffered data**.
+
+| Fact | Value | Status |
+|---|---|---|
+| TMNF/TMUF: `CInputPortDx8::GatherLatestInputs` (TMNF 0x008fbcc0) reads every device with `IDirectInputDevice8::GetDeviceData` (vtable slot 10, up to 32 `DIDEVICEOBJECTDATA` per call) and builds the game's input events from it (respawn, give up, enter, ...) | verified (static) |
+| TMNF symptom: with the keyboard state emptied and a menu text field holding the keys, Backspace in the field still respawned the car: three respawns inside one hold, while the mod's log said "held back" | verified (observed in a log, TMNF, 2026-11-29) |
+| ESWC symptom: Backspace in a text field of the menu restarted the race although the state read was held back | verified (observed, ESWC `983bd127`, 2026-12-04) |
+| Fix in TMNF: detour `GetDeviceData` of **the keyboard's** device (in TMNF the `CInputDevice` object handed to the state read holds the `IDirectInputDevice8` pointer at +0x3c), and while a text field has the keys remove the **key-down** events from the returned buffer. Key-up events stay, so a key that was held when the field took the keys is released in the game as well. Leave calls with `DIGDD_PEEK` (flag 1) alone | applied; not re-measured in my notes |
+| The vtable slot is shared by **every** DirectInput device of the same class (mouse, pads, keyboard), so the detour must tell the keyboard apart: `GetCapabilities` and `(dwDevType & 0xff) == DI8DEVTYPE_KEYBOARD` (0x13), asked once per device and cached | verified (the API contract) |
+| ESWC, Sunrise, Original: the game's `IDirectInputDevice8` pointer sits elsewhere in their input device (ESWC `CInputDevice` +0x34, see the table above) and the keyboard read has no `+0x3c` object. A hook that does not depend on the layout: create a keyboard of one's own once with `DirectInput8Create` (once for the ANSI interface IDirectInput8A, once for the wide IDirectInput8W, because they have two vtables), `CreateDevice(GUID_SysKeyboard)`, read slot 10 of **that** device's vtable, patch the slot (the class's table is shared with the game's devices) and release the throwaway device at once | applied; the shared-table reasoning is **inferred** (the COM implementation behind both devices is one class); effect in the older games not re-measured after the fix |
+
+Keep the filter cheap: it runs for every device's buffered read, so identify the keyboard once and only filter when a text field is active.

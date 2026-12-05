@@ -16,3 +16,5 @@ Source keys (short names for own project sources, not part of this repo): `tmvs`
 | functions | CConstructionGame::SetChallenge 0x00710290 (prologue `56 57 8b 7c 24 0c`; callers 0x006e70c0, 0x006e7123, 0x006eb6d6, 0x007101f9, 0x00718a08); CHmsItem::SetCountShadowTexCasted 0x00441de0 (`8b 41 48 8a 54 24 04`), SetShadowFakeEnable 0x00441eb0 (`8b 41 48 33 d2 56`), parameter setter 0x0043fb20; GetInterpolatedLocation 0x0059b9a0 (not virtual); OnCheckpoint 0x006d9c80, OnFinishLine 0x006d9f50, OnStartLine 0x006d9be0, RespawnPlayer 0x006d98f0 (vtable slot 87), ResetPlayer 0x006d9670, InternalOnCheckpoint 0x006da800, GetLocalPlayerInfo 0x0071c730, LocalPlayerMobil 0x006d2590, SetEditor 0x006f3dc0 |
 
 Material per draw, the delayed draws and the point lights (with Sunrise and Original): [../../rendering/2006-engine-materials-lights.md](../../rendering/2006-engine-materials-lights.md).
+
+See also: [../../rendering/view-distance-and-block-detail.md](../../rendering/view-distance-and-block-detail.md) for the far plane (`ZClipCompute`), `s_ScaleZ`, `CSceneFxColors::CanActive` and `CGameControlCameraFree::SetIsActive` of these three exes.
