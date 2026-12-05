@@ -33,7 +33,7 @@ With several ghosts in one replay, the one the game camera follows is the natura
 | Time | stored as race time + 100000 ms. The first event is the `_FakeIsRaceRunning` press at 100000; `_FakeFinishLine` comes at 100000 + race time | verified (two replays: a 27.74 s run with analog steering, 791 events; a 16.53 s run on keys; both read from the file) |
 | TAS-made files | a run scripted by TMInterface starts its `_FakeIsRaceRunning` 0xffff ms later than 100000. Do not hard-code 100000: take the time of the press as the start | inferred (the offset is from TMInterface's own files; the marker approach handles it) |
 
-Action names that occur: `Steer`, `Gas`, `AccelerateReal`, `BrakeReal`, `Accelerate`, `Brake`, `SteerLeft`, `SteerRight`, and the marker actions `_FakeIsRaceRunning`, `_FakeFinishLine`, `_FakeDontInverseAxis`.
+Action names the TMNF and TMUF exes know (string table at TMNF 0x00b3d540, verified static): `_FakeIsRaceRunning`, `_FakeFinishLine`, `Horn`, `Gas`, `Accelerate`, `Brake`, `Steer`, `SteerRight`, `SteerLeft`. Names such as `_FakeDontInverseAxis`, `AccelerateReal` or `BrakeReal`, which some tools write or expect, are not in either exe, so the game ignores them in a replay.
 
 ## From events to steer, gas and brake
 
@@ -42,10 +42,12 @@ The car's controls at a time follow the game's own rule in `CTrackManiaControlPl
 | Rule | Value | Status |
 |---|---|---|
 | Analog steering | `-value / 65536`, value signed 24-bit, range exactly +-65536 (`Steer` +65536 is full left) | verified (code, same sign as ForeverValidator and TMNF-C, which measured it against the game); not captured from a live replay yet |
-| Inverted axis | when the replay has `_FakeDontInverseAxis`, the sign is turned once more | inferred (from the same code paths; not tested against a replay that has the marker) |
 | Analog gas | `Gas` >= 0.3 counts as full gas, <= -0.3 as full brake, in between nothing. So gas and brake are on/off in a replay even with an analog pedal | verified (code) |
 | Keys | `Accelerate`, `Brake`, `SteerLeft`, `SteerRight` are digital | verified (code) |
-| `AccelerateReal` / `BrakeReal` | pressed while the value's high half (bits 16-23) is 1 | verified (code) |
+
+## When the viewer goes away
+
+`UpdateGame` waits while the viewer's `ViewerStatus` (+0x28) is not 0, then releases the viewer and writes 0 to the app's +0x1c8 (TMNF 0x0049a0f2, 0x0049a248, 0x0049c185; the bench path at 0x004fec41). Verified (static). A reader can treat a non-zero `ViewerStatus` together with a clip time that moves as "a replay is playing".
 
 ## What it does not give
 
