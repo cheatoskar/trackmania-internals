@@ -40,6 +40,6 @@ Status: static analysis (disassembly with the public TMNF map symbols), timings 
 | One stalled start: 32 s in `InstallAndUpdate`, 8 318 read operations | | observed (hang log) |
 | Opening each of 18 897 files and reading 64 bytes, cold: 260 s (13.7 ms a file). Header blocks: maps 10.6 KB median (32 KB max), replays and autosaves 0.3 KB | | observed |
 
-## A per-file header index (Horizon host, `TrackIndex`)
+## A per-file header index in a mod
 
 One inline hook on `LoadHeaderUserData`: for a disk file under `Tracks\` whose size and last write time equal those of a block the game read before, free the old block with the game's `delete[]` (`0x00402F6B`), set `+0x64`, and call `RestoreFromCache` with the stored bytes (the state the game's own cache produces); otherwise call the game's function and store its result. The bytes are the game's own result for that file, so no GBX parser is involved and the lists are built by the game as before. Each hooked function starts with `push -1; push <handler>` (7 bytes, no relative operand). Off with the Competition Patch.
