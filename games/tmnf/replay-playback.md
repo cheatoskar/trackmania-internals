@@ -47,7 +47,7 @@ The car's controls at a time follow the game's own rule in `CTrackManiaControlPl
 
 ## When the viewer goes away
 
-`UpdateGame` waits while the viewer's `ViewerStatus` (+0x28) is not 0, then releases the viewer and writes 0 to the app's +0x1c8 (TMNF 0x0049a0f2, 0x0049a248, 0x0049c185; the bench path at 0x004fec41). Verified (static). A reader can treat a non-zero `ViewerStatus` together with a clip time that moves as "a replay is playing".
+`ViewerStatus` (+0x28) is 0 while the replay plays. `UpdateGame` stays in its "replay playing" state as long as the field is 0 (TMNF 0x0049a0cc, 0x0049a1ad); once it is not 0, it releases the viewer and writes 0 to the app's +0x1c8 (0x0049a0f2, 0x0049a248, 0x0049c185; the bench path at 0x004fec41). The viewer's setter (0x00673750) stops the clip before it writes a non-zero value. Verified (static); not yet confirmed in a running game. A reader can treat a viewer at +0x1c8 with `ViewerStatus` 0 and a ghost time that moves as "a replay is playing". (An earlier version of this page had the meaning of the field the wrong way round.)
 
 ## What it does not give
 
