@@ -1,6 +1,6 @@
 # Rammstein: a wheel on a raised road border or edge
 
-Back to the [catalogue](README.md). Related: [nosebug](nosebug.md) (ramm to nose position), [uberbug](uberbug.md), [bluebug](bluebug.md).
+Back to the [catalogue](README.md). Related: [nosebug](nosebug.md) (ramm to nose position), [uberbug](uberbug.md), [bluebug](bluebug.md), [wheel ground test](wheel-ground-test.md) (what the test lets through).
 
 Status: verified (decompile; example reproduced in simulation), inferred, unverified. Tags: [decompile] (TMNF build key `4d431494`, VAs), [sim], [community].
 
@@ -18,16 +18,17 @@ ground_contact = |n.x| < sin(45 deg) = 0.707     (n = contact normal in car spac
 
 Only the **sideways** component of the normal is tested. Then:
 
-- ground contact: the normal is added to the wheel's normal sum (used by the donut entry check), the wheel's surface id is updated (for wheel 0 this is the car's engine/grip surface), and the contact is handled as suspension, no rigid impulse;
-- no ground contact (normal tilted more than 45 deg sideways): car-wide flag `+0x5dc` ("lateral wheel contact") is set, the contact point is stored, the surface id is **not** updated, and if the wheel moves into the surface a rigid impulse with restitution 0.5 (`t[0x17c]` = -0.5; Metal `t[0x178]`) is applied **at the wheel**.
+- ground contact: the normal is added to the wheel's normal sum (used by the donut entry check), the wheel's surface id is updated (for wheel 0 this is the car's engine/grip surface), the upward part of the push-out goes into the damper, and if the wheel point still moves into the surface a point impulse removes **20 %** of that approach speed along the normal (`t[0x184]` = -0.8);
+- no ground contact (normal tilted more than 45 deg sideways): car-wide flag `+0x5dc` ("lateral wheel contact") is set, the contact point is stored, the surface id is **not** updated, and if the wheel moves into the surface a point impulse removes **50 %** of the approach speed along the normal (`t[0x17c]` = -0.5; Metal `t[0x178]`), applied at the contact's x/z but at the height of the centre of mass;
+- neither impulse is a bounce: `SDynaMath::ComputeImpulse` scales with `(e - 1) * v_n` (e = 0.8 or 0.5), so the point keeps moving into the surface with 80 % / 50 % of its normal speed; the push-out does the rest.
 
-verified [decompile].
+verified [decompile] (and ForeverValidator `ComputeImpulse`).
 
 ## Consequences
 
 | statement | status |
 |---|---|
-| A raised border's edge and the seam between two blocks can present sideways-facing faces; a wheel touching them gets no ground contact but a bouncy impulse at the wheel position, which kicks the wheel up and rolls the car: the rammstein lift | inferred from the code; the example below is a measured instance |
+| A raised border's edge and the seam between two blocks can present sideways-facing faces; a wheel touching them gets no ground contact but an impulse that halves the wheel's approach speed into the face (not a bounce), applied at the wheel's x/z: the face normal's upward part rolls the car, its sideways part yaws it. That is the rammstein lift | inferred from the code; the example below is a measured instance |
 | Because only the sideways tilt is tested, a **front-facing** step (normal pointing backwards in car space) still counts as ground contact at any angle: the wheel "stands" on a vertical face in front of it and takes over that face's surface | verified [sim]: an A07 TAS drives the front-left wheel 16 m up a vertical wall, see [wall climb](wallclimb.md) |
 | `+0x5dc` set by such a contact is one of the donut abort flags, so a rammstein during a bugslide stops the donut for that call | verified [decompile] |
 

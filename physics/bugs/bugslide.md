@@ -20,7 +20,7 @@ The community describes the same technique as "gas, brake and a direction held; 
 |---|---|---|
 | 0 | normal | default |
 | 1 | burnout | gas > 0.1, brake > 0.1, `v.z < 3.0 m/s`, upright (`R[1][1] > 0.75`); also **every time state 2 ends** |
-| 2 | donut | gas > 0.1, brake > 0.1, 3.0 < `v.z` < 20.83 m/s, steering angle != 0, a wheel touches the ground, contact normal (car space) `y >= 0.75` |
+| 2 | donut | gas > 0.1, brake > 0.1, 3.0 < `v.z` < 20.83 m/s, steering angle != 0, a wheel touches the ground, average contact normal rotated into **world** space `y >= 0.75` (the car's own pose is not tested) |
 | 3 | burnout end | from 1 after 500 ms, without ground contact, or brake without gas; to 0 after 150 ms |
 
 verified [decompile] `CSceneVehicleCar::ComputeForcesModel6` 0x7c3e80 re-run in every `ComputeForces` call, [sim], tuning values [game].

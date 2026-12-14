@@ -1,6 +1,6 @@
 # Nosebug
 
-Back to the [catalogue](README.md). Read [bugslide](bugslide.md) first: the nosebug is the bugslide state machine in a special car orientation. Chained nosebugs are the [noseboost](noseboost.md). Getting onto the nose: [edgebug](edgebug.md), [rammstein](rammstein.md), [bluebug](bluebug.md).
+Back to the [catalogue](README.md). Read [bugslide](bugslide.md) first: the nosebug is the bugslide state machine in a special car orientation. Chained nosebugs are the [noseboost](noseboost.md). Getting onto the nose: [edgebug](edgebug.md), [rammstein](rammstein.md), [bluebug](bluebug.md). Why a front wheel counts as standing on the road there: [wheel ground test](wheel-ground-test.md).
 
 Status: verified (decompile + simulation), inferred, unverified. Tags: [decompile] (TMNF build key `4d431494`, VAs), [sim], [game], [community].
 
@@ -17,10 +17,11 @@ On its nose the car's forward axis points down, so almost none of the travel spe
 | inputs | gas > 0.1, brake > 0.1, steering angle != 0, same direction throughout | verified [decompile] |
 | car-local forward speed | 3.0 < `v.z` < 20.83 m/s | verified [decompile][game] |
 | ground contact | at least one wheel; not in water; no turbo/freewheel flag | verified |
-| contact normal | average normal of touching wheels in car space `y >= 0.75` | verified |
+| contact normal | average normal of the touching wheels, rotated into **world** space, `y >= 0.75` | verified [decompile] |
+| wheel counts as touching | contact normal `\|n.x\| < sin 45 deg` in car space; n.y and n.z are not tested | verified [decompile] |
 | stays active | normal within 0.35 rad of the entry normal; angle to the pivot within -45 / +100 deg | verified |
 
-The contact-normal rule means the touching surface must be "under the wheels" from the car's point of view. On the nose that is true for the front wheels on a surface roughly perpendicular to the car's up axis: a nose-down car with its front wheels on flat ground. inferred (derived from the rule).
+The two normal rules together: the surface under the touching wheels must be roughly level **in the world** (`y >= 0.75` after rotating the normal with the car's pose), and each wheel only needs the normal to tilt less than 45 deg **sideways** in car space. On the nose the road's normal in car space points mostly along the car's z axis, so `|n.x|` is small and the front wheel still counts as standing on the road, while the world test passes because the road is flat. Nothing checks that the road is under the car. verified [decompile]. [sim] riotas noseboost 8.64: 132 calls with a touching wheel whose car-space normal has `y < 0.2`, e.g. front-left (0.00, 0.16, -0.99) at 477 km/h, tick 9390. This is the same missing n.y test as the [wall climb](wallclimb.md) ([wheel ground test](wheel-ground-test.md)) and explains the wiki's "only the front wheels on the ground, almost 90 deg nose-up". inferred (derived from the rule plus that trace).
 
 ### Why the turn is instant
 
