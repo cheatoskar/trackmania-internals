@@ -28,7 +28,7 @@ verified [decompile].
 | statement | status |
 |---|---|
 | A raised border's edge and the seam between two blocks can present sideways-facing faces; a wheel touching them gets no ground contact but a bouncy impulse at the wheel position, which kicks the wheel up and rolls the car: the rammstein lift | inferred from the code; the example below is a measured instance |
-| Because only the sideways tilt is tested, a **front-facing** step (normal pointing backwards in car space) still counts as ground contact at any angle: the wheel "stands" on a vertical face in front of it and takes over that face's surface | inferred (code), not observed |
+| Because only the sideways tilt is tested, a **front-facing** step (normal pointing backwards in car space) still counts as ground contact at any angle: the wheel "stands" on a vertical face in front of it and takes over that face's surface | verified [sim]: an A07 TAS drives the front-left wheel 16 m up a vertical wall, see [wall climb](wallclimb.md) |
 | `+0x5dc` set by such a contact is one of the donut abort flags, so a rammstein during a bugslide stops the donut for that call | verified [decompile] |
 
 ## Example: ramm to nose position on flat road [sim]

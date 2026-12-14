@@ -121,10 +121,10 @@ State 2 details:
 | fact | source | status |
 |---|---|---|
 | `AbsorbContact` 0x7c3410: contacts with Water (13) or GolfBall (23) are ignored completely (no impulse, no push-out) | [decompile] | verified |
-| a contact belongs to a wheel if it hits a wheel surface tree and the normal y > 0.2; then `WheelAbsorbContact` handles it, no rigid body impulse | [decompile] | verified |
+| every contact that hits a wheel surface tree goes to `WheelAbsorbContact`, whatever its normal; the test `normal y > 0.2` only picks the impact accumulator (wheel impact `car+0x670`/`+0x674` if y > 0.2, else body impact `+0x678`). Corrected 2026-12-14: this row used to say the wheel needs y > 0.2 (see [contradictions](../contradictions.md) row 30 and [wall climb](bugs/wallclimb.md)) | [decompile] | verified |
 | Model6 body contact with normal y < -0.75 (car on its roof): replacement pushed onto the normal only | [decompile] | verified; effect on roof sliding inferred |
 | body contact with `t[0x350] == 2` and approach speed: own impulse via `SDynaMath::ComputeImpulse`; restitution/friction `t[0x178]/t[0x174]` for Metal, `t[0x17c]/t[0x170]` otherwise | [decompile] | verified |
-| `WheelAbsorbContact` 0x7c11d0: wheel "stands" if `|n.x| < sin 45 deg = 0.707` in car space (constant at 0xb5b8d8); then suspension; otherwise flag `car+0x5dc`, surface id not updated, bouncy impulse (restitution 0.5) at the wheel | [decompile] | verified |
+| `WheelAbsorbContact` 0x7c11d0: wheel "stands" if `|n.x| < sin 45 deg = 0.707` in car space (constant at 0xb5b8d8); then suspension; otherwise flag `car+0x5dc`, surface id not updated, bouncy impulse (restitution 0.5) at the wheel. n.y and n.z are not tested: a face in front of the wheel counts as ground at any steepness ([wall climb](bugs/wallclimb.md)) | [decompile] | verified; wall case [sim] |
 | ground-contact branch of `WheelAbsorbContact`: for every contact point of a wheel still moving into the surface, an impulse with restitution 0.8 (`t[0x184]` = -0.8) is applied at once | [decompile] | verified; see [bluebug](bugs/bluebug.md) |
 | `AddVehicleImpulse` 0x7be390: an impulse raising `|v|^2` by more than `t[0x150]` = 10000 sets the linear velocity to 0 | [decompile] | verified in code; never fired in 22 replays |
 | turbo pads: boost scale = impulse scale * pad Z axis in car space, from the first wheel touching the pad; direct pads: last contact wins | ForeverValidator source review | unverified in game |
