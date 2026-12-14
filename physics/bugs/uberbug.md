@@ -1,6 +1,6 @@
 # Uberbug
 
-Back to the [catalogue](README.md). Needs [bugslide](bugslide.md) (donut state) and [model6.md](../model6.md).
+Back to the [catalogue](README.md). Needs [bugslide](bugslide.md) (donut state) and [model6.md](../model6.md). The border hit is a case of the [wheel ground test](wheel-ground-test.md). The border hit is a case of the [wheel ground test](wheel-ground-test.md).
 
 Status: verified (reproduced in simulation on exactly matching replays, decompile), inferred, unverified. Tags: [sim], [decompile], [community].
 
@@ -42,22 +42,22 @@ In all four the leading front wheel hits a border or kerb (Rubber/Asphalt/Grass)
 |---|---|---|
 | inputs | gas + brake + steer (same sign as at entry) | verified [decompile] |
 | forward speed of the car | 3.0 < `v.z` < 20.83 m/s, so the car travels nearly sideways (at least 71 deg off at 230 km/h) | verified |
-| wheels | at least one wheel on the ground, average contact normal "up" in car space | verified |
+| wheels | at least one wheel on the ground; the average contact normal of the touching wheels, rotated into **world** space, has `y >= 0.75` (ground within about 41 deg of level; the car's own pose is not tested) | verified [decompile] |
 | stays active | contact normal within 0.35 rad of entry; `d > r0` or `d < 20 m` | verified |
 | the collision | must be a **wheel ground contact**: `\|n.x\| < 0.707` in car space | verified [decompile] |
 | no abort flags | no body contact (`car+0x5d8`) and no steep wheel contact (`car+0x5dc`) in the previous call; flags are cleared at the end of `ComputeForces` (0x7c7895 / 0x7c78ad) | verified |
 
 Three collision cases in `AbsorbContact` (0x7c3410):
 
-1. body contact (not on a wheel, or normal y <= 0.2): sets `+0x5d8`, the next call aborts the donut **before** the pull; no uber.
-2. wheel contact tilted > 45 deg sideways (`WheelAbsorbContact` 0x7c11d0): sets `+0x5dc`, bouncy impulse (restitution 0.5), also aborts; a rammstein-like hop instead ([rammstein](rammstein.md)).
+1. body contact (a contact that hits no wheel; a wheel contact with normal `y <= 0.2` still goes to `WheelAbsorbContact`, the 0.2 test only picks the impact accumulator): sets `+0x5d8`, the next call aborts the donut **before** the pull; no uber.
+2. wheel contact tilted > 45 deg sideways (`WheelAbsorbContact` 0x7c11d0): sets `+0x5dc`, an impulse that removes half of the wheel's approach speed (no bounce, see [rammstein](rammstein.md)), also aborts; a rammstein-like hop instead.
 3. wheel contact tilted < 45 deg sideways: counts as ground; no flag; the suspension push-out moves the car along the border normal; at 230+ km/h into a raised face the push-out is large. The uber happens here.
 
 ## Derived rules (inferred, from the numbers above)
 
 1. Slide sideways with gas + brake + steer so that the car's own forward speed falls into 10.8-75 km/h; the pivot is then a few metres in front of the nose (behind it with the opposite steer sign).
 2. The **front corner on the sliding side** must hit a border/raised edge so that the hit pushes the car backwards along its own axis. A hit that pushes sideways or forwards gives no uber: only the speed component away from the pivot enters the exponent (factor `e^(0.2*v_away)`: 10 m/s gives 7x, 20 m/s 55x, 24 m/s 121x).
-3. The hit must count as a wheel contact with a mostly upward normal in car space (a slight tilt so the wheel meets the top of the border); a steep side hit ends the donut first.
+3. The hit must count as a wheel contact: the face only has to stay below 45 deg **sideways** in car space (`|n.x| < 0.707`); its up/forward tilt is never tested. In the Ka_ky uber the front-left wheel's contact normal at the hit is (-0.54 to -0.57, 0.22 to 0.36, -0.75 to -0.79) in car space (tick 8910, calls 1-3): the border face is **in front of** the wheel and almost vertical, not under it. It is the same missing test as the [wall climb](wallclimb.md). verified [sim]. A face tilted more than 45 deg sideways ends the donut first.
 4. Keep the steer direction through the hit (changing sign ends the donut).
 
 The kick scales with the square of the speed around the pivot, so a faster slide gives a much bigger uber, but the heading window narrows ([bugslide](bugslide.md)).

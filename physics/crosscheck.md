@@ -38,7 +38,7 @@ State names: TC `drive_mode`, FV `burnoutPhase` (0 inactive, 1 timed spin, 2 cir
 | reverse entry to state 1 on a large force | agrees | TC ~1290-1320; FV `TryEnterReverseBurnout` 287-302 |
 | state 2 entry: `t[0x258] < v.z < t[0x254]` | agrees | TC 881-887, FV 280-282. The lower bound is strict, so `v.z` exactly equal to `t[0x258]` enters neither state 1 nor 2 |
 | steering test | agrees, with precision | the tested value is the steering **angle** (steer times an arcsine term), not the raw input: TC 887, FV 282 |
-| contact normal y >= 0.75 | agrees | TC 948-955 (normal sum of contacting wheels, rotated into car space), FV `EnterCircularBurnout` 239-244 |
+| contact normal y >= 0.75 | agrees | TC 948-955 (normal sum of contacting wheels, rotated by the car's pose; the decompile (`GmVec3::Mult(normal, this+0x6a4)`) puts the result in world space, an earlier version of this row said car space), FV `EnterCircularBurnout` 239-244 |
 | needs ground contact | agrees | TC ~856, FV `TryEnterForwardBurnout` |
 | pivot direction | **partly disagrees** | my first notes said "side direction of the car". Both ports build it as contact normal cross car-local velocity times the steer sign, normalised (TC ~918-935, FV 226-228), so the pivot is perpendicular to the **velocity**. Base distance from the car file's water box (FV `BuildBurnoutRadiusSeed` 184-195, TB ~856) |
 | entry-angle gate within [-t[0x294], +t[0x290]] | new | TC ~960, FV 233-238 |

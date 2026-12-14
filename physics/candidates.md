@@ -15,6 +15,8 @@ Back to the [catalogue](bugs/README.md). These come from reading the code or the
 | C9 | "uber clip": the substep count is fixed before the kick | code + measured travel per substep | unverified |
 | C10 | turbo pads: crossing angle, last contact wins, reversing | ForeverValidator review | unverified |
 | C11 | freewheel latch cleared only by a new checkpoint, finish or respawn | ForeverValidator review | unverified |
+| C12 | the last contact of a collision pass decides whether a wheel stands | code + simulation | code verified; effect small and rare [sim], unverified in game |
+| C13 | ground contact from above (ceiling, wheel top of a car on its roof) counts as road | code + simulation | needed by the A07 climb and two TAS ubers [sim]; standalone use unverified |
 
 ## C1: radial fling
 
@@ -57,6 +59,36 @@ ForeverValidator `scene_vehicle_car_feedback.cpp` 809-885: the boost scale is th
 ## C11: freewheel latch
 
 The no-engine flag is cleared only by a **new** checkpoint, a counted finish or a respawn; an already taken checkpoint does not clear it (ForeverValidator `trackmania_race.cpp` 231-244). Probably known in part.
+
+## C12: the last contact of a collision pass decides whether a wheel stands
+
+`WheelAbsorbContact` 0x7c11d0 writes `wheel+0x124 = |n.x| < sin 45 deg` as an assignment (ForeverValidator `scene_vehicle_car_wheels.cpp`), so every contact of a wheel overwrites the ground flag. A wheel that touches the road and then, later in the same pass, a side face (border, wall, seam edge) ends the pass **without** ground contact: no side grip from that wheel, and no engine force if all wheels end like this. The normal sum and the surface id keep the earlier road contact. The reverse order gives ground contact plus the side-face impulse. The order of contacts follows the collision search (world X order at corners, see the end of this file), so the same set-up can behave differently on a rotated or mirrored block. verified [decompile].
+
+[sim] In the 42 replays I traced per call (279,676 force calls) a wheel had accepted contacts but no flag in 1,399 calls; in 42 the whole car counted as airborne while touching, with gas held in 41. With my experiment switch's mode 2 (flag kept once one contact passed) the A07 wall climb, the riotas noseboost 8.64 and CA1EB D-0 noseboosts and both TAS ubers at their own ticks are unchanged; Ka_ky changes from tick 8560 (+5 km/h by 8600) and C02 from tick 12900. So the rule changes real runs, but small and rare. verified [sim] for these runs.
+
+Why interesting: wall rides and border slides where a wheel touches road and wall every pass lose that wheel's grip and drive or keep them depending on the order. Test: the same wall ride on a block rotated by 180 deg, compare the speed after 2 s. See [wheel ground test](bugs/wheel-ground-test.md).
+
+## C13: ground contact from above, ceilings and the car on its roof
+
+The wheel test ignores n.y ([wheel ground test](bugs/wheel-ground-test.md)), so a contact on the **top** of a wheel (car-space n.y < 0) is ground. With it: engine force along the car's z axis, side grip, no air damping (`isGroundContact`), suspension along car +y. Grip and drive use `|g.y|/|g|` with `fabs` (`GetSlopeAdherence`), so a car on its roof gets full adherence. The circular donut entry checks the touched face in world space (`y >= 0.75`) and not the car's pose (the timed burnout needs `R[1][1] > 0.75`, the donut does not), so a car on its roof whose wheel top touches flat road with gas + brake + steer and `3 < v.z < 20.8 m/s` should enter the donut. inferred from the code.
+
+[sim] It happens in real runs: 387 force calls in 14 of my 42 traced replays have a touching wheel with car-space `n.y < -0.5`; in my 3aM backflip run (tick 8310, 267 km/h) the front-left wheel touches something above it while the car is almost level (pitch 13.5 deg, roll -5.6 deg, normal (-0.10, -0.97, -0.23)), outside the block grid at x = -43. With mode 3 of my experiment switch (no ground from above) the A07 wall climb and the Ka_ky and C02 ubers do not happen; the riotas noseboost is unchanged. verified [sim] for these runs.
+
+Why interesting: an overhang, the underside of a bridge or loop, or a block edge above the wheel gives grip and drive in the air for the calls it touches. Test: a jump that scrapes a wheel top along the underside of a road block, gas held vs released, compare the speed gain; and the upside-down donut entry above.
+
+## Checked, nothing exploitable found
+
+I walked the gates of the car physics in ForeverValidator (`scene_vehicle_car_*.cpp`, `physics_step.cpp`, `solve_impulse.cpp`) and asked what each one does not test. These gave nothing beyond what is written in this file or in the bug pages [decompile]:
+
+- `GetSlopeAdherence`: grip and drive are scaled by `|g.y|/|g|` in car space (grip full above 0.7, zero below 0.3; drive zero below 0.4). The `fabs` makes a car on its roof count as level, which loops need. It tests the car's tilt, never the touched face (relevant to C13 and the [wall climb](bugs/wallclimb.md)).
+- Speed cap in Model6 tests only `v.z` against `t[0x2c]*blend[0]`; lateral and vertical speed are held only by the 1000 km/h clamp. Already the basis of the speedslide and C6.
+- Engine `GearShift` state sets the accel curve to 0 for the shift cooldown (25 ms); the state machine is frozen while all wheels are in the air and resolves within a call after landing.
+- Air control: the angular "memory" branch needs `resetMemory`, which only a wheel tagged `killsLateralSpeedOnContact` sets; in Stadium the branch never runs, air control is plain damping.
+- The lateral slow-down after a rejected (side) wheel contact acts for its tick window even in the air; it is a drag along `-v`, a loss.
+- `KillSideSpeedForTaggedContact` and `ApplySpecialContactResponse` need tuning values Stadium does not set (negative lateral force scale, special contact gate).
+- `ClampAngularSpeedAfterPointImpulse` caps `|w|` at 100 rad/s only after point impulses; torques are not capped, but `|w|` only feeds the substep count (C5).
+- `CreateFakeContacts` (dirt bumps) fires its impulse once per force call, not per tick, so bump strength per tick grows with the call count; reversing gives a negative depth and no bump. Small, not tested.
+- The Model6 dirt block runs once per touching wheel (4 times per call): a constant factor, see [model6.md](model6.md) (dirt branch).
 
 ## Smaller leads, probably known
 
