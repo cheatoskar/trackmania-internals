@@ -17,7 +17,7 @@ The notes were compiled in November 2026 from the author's own reverse-engineeri
 | [TrackManiaForeverOpenXR-TMVS](https://github.com/cheatoskar/TrackManiaForeverOpenXR-TMVS) (fork of TMFOXR) | VR mod notes, device hand-over (upstream PR #27) and later VR fixes ([rendering/vr-openxr.md](rendering/vr-openxr.md)) |
 | Own measurements (map generation, map writing, block flags) | dataset quirks, representation, route order, ports, flags, map writing (`own` in [docs/map-generation.md](docs/map-generation.md)) |
 
-Unpublished (cited by name only): physics RE notes (`tm-physics-re`, `physics-model6.md`, `bugslide.md`), DeltaZero's working notes (`dz-notes`), VR patches not yet offered upstream (`xr-own`), an own launcher project, the 100% TMX website code, Ghidra workspace notes, ESWC replay RE notes.
+Unpublished (cited by name only): OpenTMF project notes (a Rust client for the Forever games: lightmap UV set vote, menu engine, track editor), physics RE notes (`tm-physics-re`, `physics-model6.md`, `bugslide.md`), DeltaZero's working notes (`dz-notes`), VR patches not yet offered upstream (`xr-own`), an own launcher project, the 100% TMX website code, Ghidra workspace notes, ESWC replay RE notes.
 
 ## Community projects and documentation
 
