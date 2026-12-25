@@ -38,6 +38,9 @@ thread covers render, physics and logic at once.
 
 ## Present and the GPU
 
+During `Present` the renderer still counts as drawing a frame, so models that change there are uploaded at once. A mod that changes
+blocks or models from a `Present` hook can crash the game: see [track-editor-blocks.md](../modding/track-editor-blocks.md#crash-when-blocks-are-changed-during-present).
+
 | Fact | TMNF | ESWC | Sunrise | Original | Status |
 |---|---|---|---|---|---|
 | `CVisionViewportDx9::RenderFrameEnd`: `EndScene` (slot 42), then `Present(NULL, NULL, NULL, NULL)` (slot 17); `D3DERR_DEVICELOST` -> release and `OnDeviceLost` | 0x009A4704 (`call edx`) in 0x009A4070 | 0x007E4632 | 0x006CF4D2 | 0x006CE822 | verified |
