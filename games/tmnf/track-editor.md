@@ -6,6 +6,8 @@ Build: TMNF `TmForever.exe` 2.11.26, PE timestamp `4d431494`; all addresses are 
 
 Status per row: **verified** (decompile and exe bytes, or measured on stored tracks), **inferred** (derived or reconstructed and only checked by comparison), **open** (read, meaning unknown). Class ids of the ESWC editor classes are in [games/tmn-eswc/race-objects.md](../tmn-eswc/race-objects.md).
 
+How a mod can place, remove and undo blocks itself: [modding/track-editor-blocks.md](../../modding/track-editor-blocks.md).
+
 ## Editor modes and the simple editor
 
 | Fact | Detail | Status |
